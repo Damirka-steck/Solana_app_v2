@@ -5,6 +5,10 @@ import { useParams } from "next/navigation";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/hooks/useProgram";
 import { YieldDistribution } from "@/components/YieldDistribution";
+import { TokenMetadata } from "@/components/TokenMetadata";
+import { DeactivateButton } from "@/components/DeactivateButton";
+import { TransactionHistory } from "@/components/TransactionHistory";
+import { SellPanel } from "@/components/SellPanel";
 import { Asset, Holder } from "@/types";
 import { LAMPORTS_PER_SOL } from "@/lib/constants";
 import toast from "react-hot-toast";
@@ -122,6 +126,9 @@ export default function AssetPage() {
           </div>
 
           <YieldDistribution asset={asset} onSuccess={loadData} />
+          <TokenMetadata asset={asset} />
+          <DeactivateButton asset={asset} onSuccess={loadData} />
+          <TransactionHistory pubkey={asset.publicKey} mode="asset" title="История транзакций актива" />
         </div>
 
         {/* Right */}
@@ -197,6 +204,7 @@ export default function AssetPage() {
                 </div>
               )}
               {claimableSOL === 0 && <div className="text-center text-xs text-zinc-500">Нет дохода для получения</div>}
+              <SellPanel asset={asset} maxShares={holder.shares} onSuccess={loadData} />
             </div>
           )}
         </div>

@@ -7,6 +7,7 @@ import { useProgram } from "@/hooks/useProgram";
 import { Asset } from "@/types";
 import { LAMPORTS_PER_SOL } from "@/lib/constants";
 import Link from "next/link";
+import { TransactionHistory } from "@/components/TransactionHistory";
 import toast from "react-hot-toast";
 
 interface HoldingInfo { asset: Asset; shares: number; yieldClaimed: number; claimable: number; ownershipPercent: number; }

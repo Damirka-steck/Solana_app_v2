@@ -7,8 +7,8 @@ const Providers = dynamic(() => import("@/components/Providers").then(mod => ({ 
 const Navbar = dynamic(() => import("@/components/Navbar").then(mod => ({ default: mod.Navbar })), { ssr: false });
 
 export const metadata: Metadata = {
-  title: "RealYield — Токенизация активов на Solana",
-  description: "Платформа токенизации реальных активов с автоматическим распределением дохода",
+  title: "Revault — Токенизация реальных активов на Solana",
+  description: "Платформа токенизации реальных активов с автоматическим распределением дохода и верификацией через eGov",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

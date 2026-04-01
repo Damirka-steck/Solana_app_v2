@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-realyield = "8KMt9eQjR6FTUz1GsQksgZqVPbEwiTTE8YGAd9qCqfB8"
+realyield = "aSfgH8cQ5aqtShNxub1FseKnyk2FDsLMZckN2MgoMUf"
 
 [registry]
 url = "https://api.apr.dev"

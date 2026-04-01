@@ -1,5 +1,5 @@
 {
-  "address": "8KMt9eQjR6FTUz1GsQksgZqVPbEwiTTE8YGAd9qCqfB8",
+  "address": "aSfgH8cQ5aqtShNxub1FseKnyk2FDsLMZckN2MgoMUf",
   "metadata": {
     "name": "realyield",
     "version": "0.1.0",
@@ -128,9 +128,6 @@
     },
     {
       "name": "claim_yield",
-      "docs": [
-        "Держатель забирает доход — программа подписывает перевод из yield_vault"
-      ],
       "discriminator": [
         49,
         74,
@@ -281,15 +278,39 @@
               }
             ]
           }
+        },
+        {
+          "name": "yield_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  121,
+                  105,
+                  101,
+                  108,
+                  100,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset"
+              }
+            ]
+          }
         }
       ],
       "args": []
     },
     {
       "name": "deposit_yield",
-      "docs": [
-        "Владелец вносит доход — SOL идёт на yield_vault PDA, принадлежащий программе"
-      ],
       "discriminator": [
         204,
         126,
@@ -443,6 +464,18 @@
         {
           "name": "price_per_share",
           "type": "u64"
+        },
+        {
+          "name": "asset_type",
+          "type": "string"
+        },
+        {
+          "name": "proof_document_hash",
+          "type": "string"
+        },
+        {
+          "name": "proof_details",
+          "type": "string"
         }
       ]
     },
@@ -548,6 +581,173 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "init_platform",
+      "discriminator": [
+        29,
+        22,
+        210,
+        225,
+        219,
+        114,
+        193,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "platform",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  116,
+                  102,
+                  111,
+                  114,
+                  109
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_verifier",
+      "discriminator": [
+        186,
+        247,
+        191,
+        131,
+        148,
+        158,
+        213,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "platform",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  116,
+                  102,
+                  111,
+                  114,
+                  109
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_verifier",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "verify_asset",
+      "discriminator": [
+        136,
+        51,
+        110,
+        228,
+        129,
+        94,
+        141,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "verifier",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "platform",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  108,
+                  97,
+                  116,
+                  102,
+                  111,
+                  114,
+                  109
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  115,
+                  115,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "asset.owner",
+                "account": "Asset"
+              },
+              {
+                "kind": "account",
+                "path": "asset.name",
+                "account": "Asset"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "approved",
+          "type": "bool"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -576,6 +776,19 @@
         199,
         157
       ]
+    },
+    {
+      "name": "Platform",
+      "discriminator": [
+        77,
+        92,
+        204,
+        58,
+        187,
+        98,
+        91,
+        12
+      ]
     }
   ],
   "errors": [
@@ -596,58 +809,83 @@
     },
     {
       "code": 6003,
+      "name": "FieldTooLong",
+      "msg": "Field too long"
+    },
+    {
+      "code": 6004,
       "name": "InvalidShares",
       "msg": "Invalid shares"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "InvalidPrice",
       "msg": "Invalid price"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "InvalidAmount",
       "msg": "Invalid amount"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "NotEnoughShares",
       "msg": "Not enough"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "AssetNotActive",
       "msg": "Not active"
     },
     {
-      "code": 6008,
-      "name": "Unauthorized",
-      "msg": "Unauth"
+      "code": 6009,
+      "name": "NotVerified",
+      "msg": "Not verified"
     },
     {
-      "code": 6009,
+      "code": 6010,
+      "name": "AlreadyVerified",
+      "msg": "Already verified"
+    },
+    {
+      "code": 6011,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6012,
       "name": "Overflow",
       "msg": "Overflow"
     },
     {
-      "code": 6010,
+      "code": 6013,
       "name": "InvalidMint",
       "msg": "Bad mint"
     },
     {
-      "code": 6011,
+      "code": 6014,
       "name": "InvalidOwner",
       "msg": "Bad owner"
     },
     {
-      "code": 6012,
+      "code": 6015,
       "name": "NoShares",
       "msg": "No shares"
     },
     {
-      "code": 6013,
+      "code": 6016,
       "name": "NothingToClaim",
       "msg": "Nothing"
+    },
+    {
+      "code": 6017,
+      "name": "OrderNotActive",
+      "msg": "Order not active"
+    },
+    {
+      "code": 6018,
+      "name": "YieldNotClaimed",
+      "msg": "Yield not claimed"
     }
   ],
   "types": [
@@ -715,6 +953,30 @@
           {
             "name": "created_at",
             "type": "i64"
+          },
+          {
+            "name": "asset_type",
+            "type": "string"
+          },
+          {
+            "name": "proof_document_hash",
+            "type": "string"
+          },
+          {
+            "name": "proof_details",
+            "type": "string"
+          },
+          {
+            "name": "is_verified",
+            "type": "bool"
+          },
+          {
+            "name": "verified_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "verified_at",
+            "type": "i64"
           }
         ]
       }
@@ -743,6 +1005,30 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Platform",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "total_orders",
+            "type": "u64"
           }
         ]
       }

@@ -5,6 +5,11 @@ import Link from "next/link";
 import { Asset } from "@/types";
 import { LAMPORTS_PER_SOL } from "@/lib/constants";
 
+const TYPE_LABELS: Record<string, string> = {
+  real_estate: "Недвижимость", bond: "Облигации", commodity: "Товары",
+  energy: "Энергия", equipment: "Оборудование", art: "Искусство", other: "Другое",
+};
+
 interface Props { asset: Asset; }
 
 export const AssetCard: FC<Props> = ({ asset }) => {
@@ -21,20 +26,27 @@ export const AssetCard: FC<Props> = ({ asset }) => {
             <img src={asset.imageUrl} alt={asset.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-blue-500/10 to-violet-500/10 flex items-center justify-center">
-                <span className="text-2xl">🏢</span>
-              </div>
+              <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-blue-500/10 to-violet-500/10 flex items-center justify-center text-2xl">🏢</div>
             </div>
           )}
-          <div className="absolute right-3 top-3">
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm ${asset.isActive ? "bg-blue-500/20 text-blue-300 border border-blue-500/20" : "bg-red-500/20 text-red-300 border border-red-500/20"}`}>
-              {asset.isActive ? "Активен" : "Закрыт"}
-            </span>
+          <div className="absolute right-3 top-3 flex gap-1.5">
+            {asset.isVerified ? (
+              <span className="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">✓ Верифицирован</span>
+            ) : (
+              <span className="rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/20 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm">⏳ Ожидает</span>
+            )}
           </div>
           {yieldSOL > 0 && (
             <div className="absolute left-3 top-3">
               <span className="rounded-full bg-violet-500/20 border border-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-300 backdrop-blur-sm">
                 Yield: {yieldSOL.toFixed(2)} SOL
+              </span>
+            </div>
+          )}
+          {asset.assetType && (
+            <div className="absolute left-3 bottom-3">
+              <span className="rounded-full bg-black/50 border border-white/5 px-2.5 py-1 text-[10px] font-medium text-zinc-300 backdrop-blur-sm">
+                {TYPE_LABELS[asset.assetType] || asset.assetType}
               </span>
             </div>
           )}
@@ -56,7 +68,7 @@ export const AssetCard: FC<Props> = ({ asset }) => {
               <div className="text-[10px] uppercase tracking-wider text-zinc-600 mb-0.5">Цена доли</div>
               <div className="text-sm font-bold text-white">{priceSOL} SOL</div>
             </div>
-            <div className="rounded-lg bg-gradient-to-r from-blue-500/10 to-violet-500/10 border border-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-300 transition group-hover:from-blue-500/20 group-hover:to-violet-500/20">
+            <div className="rounded-lg bg-gradient-to-r from-blue-500/10 to-violet-500/10 border border-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-300">
               Подробнее →
             </div>
           </div>

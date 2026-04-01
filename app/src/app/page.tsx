@@ -26,7 +26,6 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
-      {/* Hero */}
       <div className="relative mb-20 text-center">
         <div className="absolute inset-0 -top-20 bg-gradient-to-b from-violet-500/[0.03] via-blue-500/[0.02] to-transparent rounded-3xl" />
         <div className="relative">
@@ -43,7 +42,8 @@ export default function HomePage() {
             Получай доход.
           </h1>
           <p className="mx-auto mb-10 max-w-xl text-base text-zinc-400 leading-relaxed">
-            Платформа токенизации реальных активов с автоматическим распределением дохода между держателями токенов
+            Revault — платформа токенизации реальных активов с автоматическим
+            распределением дохода и верификацией через eGov
           </p>
           <div className="flex items-center justify-center gap-4">
             <Link href="/create"
@@ -58,7 +58,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="mb-14 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: "Активов", value: assets.length, icon: "📦" },
@@ -76,7 +75,6 @@ export default function HomePage() {
         ))}
       </div>
 
-      {/* Assets */}
       <div id="assets" className="mb-8">
         <h2 className="text-xl font-bold text-white">Активы</h2>
       </div>
@@ -89,7 +87,7 @@ export default function HomePage() {
         <div className="rounded-2xl border border-violet-500/5 bg-[#0d0d1a] py-24 text-center">
           <div className="mb-4 mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-blue-500/10 to-violet-500/10 flex items-center justify-center text-2xl">🔗</div>
           <p className="mb-2 text-lg font-semibold text-white">Подключите кошелёк</p>
-          <p className="text-sm text-zinc-500">Для просмотра и покупки активов подключите Phantom</p>
+          <p className="text-sm text-zinc-500">Для просмотра и покупки активов подключите Phantom или Solflare</p>
         </div>
       ) : assets.length === 0 ? (
         <div className="rounded-2xl border border-violet-500/5 bg-[#0d0d1a] py-24 text-center">
