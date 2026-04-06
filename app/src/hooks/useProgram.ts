@@ -11,6 +11,7 @@ export function useProgram() {
   const { connection } = useConnection();
   const wallet = useWallet();
 
+  // 1. Провайдер и инстанс программы
   const provider = useMemo(() => {
     if (!wallet.publicKey || !wallet.signTransaction) return null;
     return new AnchorProvider(connection, wallet as any, { commitment: "confirmed" });
@@ -22,6 +23,7 @@ export function useProgram() {
     catch (e) { console.warn("Program init:", e); return null; }
   }, [provider]);
 
+  // 2. Хелперы для PDA (определены один раз)
   const getPlatformPDA = useCallback(() => PublicKey.findProgramAddressSync([Buffer.from("platform")], PROGRAM_ID), []);
   const getAssetPDA = useCallback((owner: PublicKey, name: string) => PublicKey.findProgramAddressSync([Buffer.from("asset"), owner.toBuffer(), Buffer.from(name)], PROGRAM_ID), []);
   const getMintPDA = useCallback((a: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from("mint"), a.toBuffer()], PROGRAM_ID), []);
@@ -36,6 +38,7 @@ export function useProgram() {
   }, []);
   const getEscrowPDA = useCallback((order: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from("escrow"), order.toBuffer()], PROGRAM_ID), []);
 
+  // 3. Основные методы
   const initPlatform = useCallback(async () => {
     if (!program || !wallet.publicKey) throw new Error("Not connected");
     const [p] = getPlatformPDA();
@@ -47,15 +50,12 @@ export function useProgram() {
     try {
       const [p] = getPlatformPDA();
       const acc = await program.account.platform.fetch(p);
-  const deactivateAsset = useCallback(async (asset: Asset) => {
-    if (!program || !wallet.publicKey) throw new Error("Not connected");
-    const [assetPDA] = getAssetPDA(asset.owner, asset.name);
-    const [yieldVaultPDA] = getYieldVaultPDA(assetPDA);
-    return await program.methods.deactivateAsset().accounts({
-      owner: wallet.publicKey, asset: assetPDA, yieldVault: yieldVaultPDA,
-    }).rpc();
-  }, [program, wallet.publicKey, getAssetPDA, getYieldVaultPDA]);
-      return { authority: (acc as any).authority, verifier: (acc as any).verifier, bump: (acc as any).bump, totalOrders: (acc as any).totalOrders?.toNumber?.() || 0 };
+      return { 
+        authority: (acc as any).authority, 
+        verifier: (acc as any).verifier, 
+        bump: (acc as any).bump, 
+        totalOrders: (acc as any).totalOrders?.toNumber?.() || 0 
+      };
     } catch { return null; }
   }, [program, getPlatformPDA]);
 
@@ -66,12 +66,17 @@ export function useProgram() {
     const [assetPDA] = getAssetPDA(wallet.publicKey, name);
     const [mintPDA] = getMintPDA(assetPDA);
     const [vaultPDA] = getVaultPDA(assetPDA);
+    
     await program.methods.initAsset(name, description, imageUrl, new BN(totalShares), price, assetType, proofDocumentHash, proofDetails)
       .accounts({ owner: wallet.publicKey, asset: assetPDA, systemProgram: SystemProgram.programId }).rpc();
+    
     const tx2 = await program.methods.initAssetMint().accounts({
       owner: wallet.publicKey, asset: assetPDA, mint: mintPDA, vault: vaultPDA,
       tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId, rent: SYSVAR_RENT_PUBKEY,
     }).rpc();
+    return { tx: tx2, assetPDA };
+  }, [program, wallet.publicKey, getAssetPDA, getMintPDA, getVaultPDA]);
+
   const deactivateAsset = useCallback(async (asset: Asset) => {
     if (!program || !wallet.publicKey) throw new Error("Not connected");
     const [assetPDA] = getAssetPDA(asset.owner, asset.name);
@@ -80,8 +85,6 @@ export function useProgram() {
       owner: wallet.publicKey, asset: assetPDA, yieldVault: yieldVaultPDA,
     }).rpc();
   }, [program, wallet.publicKey, getAssetPDA, getYieldVaultPDA]);
-    return { tx: tx2, assetPDA };
-  }, [program, wallet.publicKey, getAssetPDA, getMintPDA, getVaultPDA]);
 
   const verifyAsset = useCallback(async (asset: Asset, approved: boolean) => {
     if (!program || !wallet.publicKey) throw new Error("Not connected");
@@ -97,12 +100,15 @@ export function useProgram() {
     const [holderPDA] = getHolderPDA(assetPDA, wallet.publicKey);
     const buyerATA = await getAssociatedTokenAddress(asset.mint, wallet.publicKey);
     const ataInfo = await connection.getAccountInfo(buyerATA);
+    
     const tx = new web3.Transaction();
     if (!ataInfo) tx.add(createAssociatedTokenAccountInstruction(wallet.publicKey, buyerATA, wallet.publicKey, asset.mint));
+    
     const ix = await program.methods.buyShares(new BN(amount)).accounts({
       buyer: wallet.publicKey, asset: assetPDA, assetOwner: asset.owner, vault: vaultPDA,
       buyerTokenAccount: buyerATA, holder: holderPDA, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
     }).instruction();
+    
     tx.add(ix);
     const sig = await wallet.sendTransaction(tx, connection);
     await connection.confirmTransaction(sig, "confirmed");
@@ -134,11 +140,13 @@ export function useProgram() {
     if (!program || !wallet.publicKey) throw new Error("Not connected");
     const platform = await fetchPlatform();
     if (!platform) throw new Error("Platform not initialized");
+    
     const [assetPDA] = getAssetPDA(asset.owner, asset.name);
     const [orderPDA] = getOrderPDA(assetPDA, wallet.publicKey, platform.totalOrders);
     const [escrowPDA] = getEscrowPDA(orderPDA);
     const [platformPDA] = getPlatformPDA();
     const sellerATA = await getAssociatedTokenAddress(asset.mint, wallet.publicKey);
+    
     return await program.methods.createSellOrder(new BN(amount), new BN(pricePerShare * LAMPORTS_PER_SOL)).accounts({
       seller: wallet.publicKey, asset: assetPDA, mint: asset.mint, platform: platformPDA,
       order: orderPDA, escrow: escrowPDA, sellerTokenAccount: sellerATA,
@@ -154,13 +162,16 @@ export function useProgram() {
     const ataInfo = await connection.getAccountInfo(buyerATA);
     const [buyerHolderPDA] = getHolderPDA(assetPDA, wallet.publicKey);
     const [sellerHolderPDA] = getHolderPDA(assetPDA, order.seller);
+    
     const tx = new web3.Transaction();
     if (!ataInfo) tx.add(createAssociatedTokenAccountInstruction(wallet.publicKey, buyerATA, wallet.publicKey, order.mint));
+    
     const ix = await program.methods.executeOrder().accounts({
       buyer: wallet.publicKey, order: order.publicKey, seller: order.seller, asset: assetPDA,
       escrow: escrowPDA, buyerTokenAccount: buyerATA, buyerHolder: buyerHolderPDA, sellerHolder: sellerHolderPDA,
       tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
     }).instruction();
+    
     tx.add(ix);
     const sig = await wallet.sendTransaction(tx, connection);
     await connection.confirmTransaction(sig, "confirmed");
@@ -214,27 +225,17 @@ export function useProgram() {
     try {
       const [h] = getHolderPDA(assetPDA, owner);
       const acc = await program.account.holder.fetch(h);
-  const deactivateAsset = useCallback(async (asset: Asset) => {
-    if (!program || !wallet.publicKey) throw new Error("Not connected");
-    const [assetPDA] = getAssetPDA(asset.owner, asset.name);
-    const [yieldVaultPDA] = getYieldVaultPDA(assetPDA);
-    return await program.methods.deactivateAsset().accounts({
-      owner: wallet.publicKey, asset: assetPDA, yieldVault: yieldVaultPDA,
-    }).rpc();
-  }, [program, wallet.publicKey, getAssetPDA, getYieldVaultPDA]);
-      return { publicKey: h, owner: (acc as any).owner, asset: (acc as any).asset,
-        shares: (acc as any).shares.toNumber(), yieldClaimed: (acc as any).yieldClaimed.toNumber(), bump: (acc as any).bump };
+      return { 
+        publicKey: h, 
+        owner: (acc as any).owner, 
+        asset: (acc as any).asset,
+        shares: (acc as any).shares.toNumber(), 
+        yieldClaimed: (acc as any).yieldClaimed.toNumber(), 
+        bump: (acc as any).bump 
+      };
     } catch { return null; }
   }, [program, getHolderPDA]);
 
-  const deactivateAsset = useCallback(async (asset: Asset) => {
-    if (!program || !wallet.publicKey) throw new Error("Not connected");
-    const [assetPDA] = getAssetPDA(asset.owner, asset.name);
-    const [yieldVaultPDA] = getYieldVaultPDA(assetPDA);
-    return await program.methods.deactivateAsset().accounts({
-      owner: wallet.publicKey, asset: assetPDA, yieldVault: yieldVaultPDA,
-    }).rpc();
-  }, [program, wallet.publicKey, getAssetPDA, getYieldVaultPDA]);
   return {
     program, provider, initPlatform, fetchPlatform, createAsset, verifyAsset,
     buyShares, depositYield, claimYield, fetchAllAssets, fetchHolder,
