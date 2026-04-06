@@ -136,10 +136,10 @@ pub mod realyield {
         require!(real_balance == 0, ErrorCode::YieldNotClaimed);
         ctx.accounts.asset.is_active = false; Ok(())
     }
-    }
+
+
 
     // ═══ SECONDARY MARKET ═══
-
     pub fn create_sell_order(ctx: Context<CreateSellOrder>, amount: u64, price_per_share: u64) -> Result<()> {
         require!(amount > 0, ErrorCode::InvalidAmount);
         require!(price_per_share > 0, ErrorCode::InvalidPrice);
@@ -207,7 +207,7 @@ pub mod realyield {
         ord.is_active = false;
         Ok(())
     }
-
+}
 
 // ═══ ACCOUNTS ═══
 
